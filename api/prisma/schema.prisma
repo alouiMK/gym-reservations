@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  COACH
+  MEMBER
+}
+
+enum TargetType {
+  SESSION
+  EQUIPMENT
+}
+
+enum ReservationStatus {
+  reserved
+  cancelled
+}
+
+enum TargetStatus {
+  open
+  full
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  password      String
+  name          String
+  role          Role           @default(MEMBER)
+  deviceToken   String?
+  reservations  Reservation[]
+  sessionsCoach Session[]      @relation("CoachSessions")
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Equipment {
+  id          Int             @id @default(autoincrement())
+  name        String
+  description String?
+  capacity    Int             @default(1)
+  slots       EquipmentSlot[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model EquipmentSlot {
+  id           Int           @id @default(autoincrement())
+  equipmentId  Int
+  start        DateTime
+  end          DateTime
+  capacity     Int           @default(1)
+  status       TargetStatus  @default(open)
+  reservations Reservation[]
+  equipment    Equipment     @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Class {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  capacity    Int       @default(10)
+  sessions    Session[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Session {
+  id           Int           @id @default(autoincrement())
+  classId      Int
+  coachId      Int
+  start        DateTime
+  end          DateTime
+  capacity     Int           @default(10)
+  status       TargetStatus  @default(open)
+  reservations Reservation[]
+  class        Class         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  coach        User          @relation("CoachSessions", fields: [coachId], references: [id], onDelete: Restrict)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Reservation {
+  id              Int               @id @default(autoincrement())
+  userId          Int
+  sessionId       Int?
+  equipmentSlotId Int?
+  targetType      TargetType
+  targetId        Int
+  status          ReservationStatus @default(reserved)
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session         Session?          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  equipmentSlot   EquipmentSlot?    @relation(fields: [equipmentSlotId], references: [id], onDelete: Cascade)
+  createdAt       DateTime          @default(now())
+
+  @@index([targetType, targetId, status])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  message   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

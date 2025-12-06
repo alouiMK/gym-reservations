@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Gym Reservations",
+    "slug": "gym-reservations",
+    "version": "1.0.0",
+    "scheme": "gymreservations",
+    "entryPoint": "./node_modules/expo-router/entry",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "local-dev"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "android": {
+      "package": "com.anonymous.gymreservations"
+    }
+  }
+}
